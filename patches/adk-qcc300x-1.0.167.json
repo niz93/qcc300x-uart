@@ -1,0 +1,715 @@
+{
+  "sdk": "ADK_QCC300x.WIN.1.0.167 / BlueLab 7.1",
+  "target": "QCC3003",
+  "normalization": "CRLF to LF",
+  "files": [
+    {
+      "path": "sink_init.c",
+      "base_sha256": "fc1b5c58a063f4753a55cacb8d49ed7a7f48bd71d576cd3673a82aaa1a2a7dbe",
+      "result_sha256": "1686e3f8487b7926e323b60138e73345a786ac97499eafc2e8a9ec55ce18b9de",
+      "edits": [
+        {
+          "start": 15,
+          "end": 15,
+          "replacement": [
+            "#include \"sink_uart_control.h\"\n"
+          ]
+        },
+        {
+          "start": 431,
+          "end": 431,
+          "replacement": [
+            "    sinkUartControlInit();\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "sink_avrcp.c",
+      "base_sha256": "1e419e78f5190ec398a08e2a97f92269f43136fda4997b296b8b7e6586de223c",
+      "result_sha256": "fc52db35458af40bc7f713cd8711ec14589b97b4f8f1e3e2468fa1ac049dd110",
+      "edits": [
+        {
+          "start": 21,
+          "end": 21,
+          "replacement": [
+            "#include \"sink_uart_control.h\"\n"
+          ]
+        },
+        {
+          "start": 220,
+          "end": 220,
+          "replacement": [
+            "        sinkUartActiveChanged(newConnection);\n"
+          ]
+        },
+        {
+          "start": 533,
+          "end": 533,
+          "replacement": [
+            "static bool uart_dispatch_tagged;\n",
+            "static uint16 uart_dispatch_tag,uart_dispatch_control;\n",
+            "static bool uart_pending_tagged[MAX_AVRCP_CONNECTIONS];\n",
+            "static uint16 uart_pending_tag[MAX_AVRCP_CONNECTIONS],uart_pending_control[MAX_AVRCP_CONNECTIONS];\n",
+            "\n"
+          ]
+        },
+        {
+          "start": 556,
+          "end": 556,
+          "replacement": [
+            "            message->uart_tagged=sinkUartGetCurrentTag(&message->uart_tag);\n"
+          ]
+        },
+        {
+          "start": 579,
+          "end": 579,
+          "replacement": [
+            "    uart_pending_tagged[Index]=uart_dispatch_tagged;\n",
+            "    uart_pending_tag[Index]=uart_dispatch_tag;\n",
+            "    uart_pending_control[Index]=uart_dispatch_control;\n"
+          ]
+        },
+        {
+          "start": 707,
+          "end": 707,
+          "replacement": [
+            "\n",
+            "bool sinkAvrcpUartQueryPlayStatus(uint16 index)\n",
+            "{\n",
+            "    if (!sinkAvrcpIsConnected(index) || !isAvrcpCategory1MetadataEnabled(index))\n",
+            "        return FALSE;\n",
+            "    AvrcpGetPlayStatusRequest(AVRCP_DATA.avrcp[index]);\n",
+            "    return TRUE;\n",
+            "}\n",
+            "\n",
+            "bool sinkAvrcpUartRequestMetadata(uint16 index)\n",
+            "{\n",
+            "    static const uint8 ids[] = {0,0,0,1, 0,0,0,2, 0,0,0,3};\n",
+            "    Source src;\n",
+            "    if (!sinkAvrcpIsConnected(index) || !isAvrcpCategory1MetadataEnabled(index))\n",
+            "        return FALSE;\n",
+            "    src=StreamRegionSource(ids,sizeof(ids));\n",
+            "    if(!src) return FALSE;\n",
+            "    AvrcpGetElementAttributesRequest(AVRCP_DATA.avrcp[index],0,0,sizeof(ids),src);\n",
+            "    return TRUE;\n",
+            "}\n",
+            "\n"
+          ]
+        },
+        {
+          "start": 763,
+          "end": 763,
+          "replacement": [
+            "\n",
+            "\n",
+            "bool sinkAvrcpUartGetAddress(uint16 index,bdaddr *addr)\n",
+            "{\n",
+            "    if(!sinkAvrcpIsConnected(index)) return FALSE;\n",
+            "    *addr=AVRCP_DATA.bd_addr[index]; return TRUE;\n",
+            "}\n",
+            "bool sinkAvrcpUartSupportsSettings(uint16 index)\n",
+            "{\n",
+            "#ifdef ENABLE_AVRCP_PLAYER_APP_SETTINGS\n",
+            "    return sinkAvrcpIsConnected(index) && isAvrcpPlayerApplicationSettingsSupported(index) &&\n",
+            "         (AVRCP_DATA.event_capabilities[index] & (1 << avrcp_event_player_app_setting_changed));\n",
+            "#else\n",
+            "    UNUSED(index); return FALSE;\n",
+            "#endif\n",
+            "}\n"
+          ]
+        },
+        {
+          "start": 827,
+          "end": 827,
+          "replacement": [
+            "        uart_dispatch_tagged=((const AVRCP_CONTROL_SEND_T *)message)->uart_tagged;\n",
+            "        uart_dispatch_tag=((const AVRCP_CONTROL_SEND_T *)message)->uart_tag;\n",
+            "        uart_dispatch_control=((const AVRCP_CONTROL_SEND_T *)message)->control;\n"
+          ]
+        },
+        {
+          "start": 925,
+          "end": 925,
+          "replacement": [
+            "                if (((const AVRCP_CTRL_ABORT_CONTINUING_RESPONSE_T *)message)->pdu_id == AVRCP_GET_ELEMENT_ATTRIBUTES_PDU_ID) sinkUartPeerMetaFail(Index);\n"
+          ]
+        },
+        {
+          "start": 932,
+          "end": 932,
+          "replacement": [
+            "        uart_dispatch_tagged=FALSE;\n"
+          ]
+        },
+        {
+          "start": 1045,
+          "end": 1045,
+          "replacement": [
+            "                sinkUartPeerConnected(avrcpIndex);\n"
+          ]
+        },
+        {
+          "start": 1235,
+          "end": 1235,
+          "replacement": [
+            "    sinkUartPeerReset(index);\n",
+            "    uart_pending_tagged[index]=FALSE;\n"
+          ]
+        },
+        {
+          "start": 2016,
+          "end": 2016,
+          "replacement": [
+            "       if (AVRCP_DATA.event_capabilities[Index] & (1 << avrcp_event_track_changed))\n",
+            "            AvrcpRegisterNotificationRequest(msg->avrcp,avrcp_event_track_changed,0);\n",
+            "        #ifdef ENABLE_AVRCP_PLAYER_APP_SETTINGS\n",
+            "        if(AVRCP_DATA.event_capabilities[Index] & (1 << avrcp_event_player_app_setting_changed))\n",
+            "            AvrcpRegisterNotificationRequest(msg->avrcp,avrcp_event_player_app_setting_changed,0);\n",
+            "#endif\n",
+            "        sinkUartPeerReady(Index);\n",
+            "\n"
+          ]
+        },
+        {
+          "start": 2206,
+          "end": 2206,
+          "replacement": [
+            "        sinkUartPeerStatus(Index, (uint16)msg->play_status);\n",
+            "        sinkUartPeerTime(Index, msg->song_elapsed, msg->song_length, TRUE);\n"
+          ]
+        },
+        {
+          "start": 2263,
+          "end": 2263,
+          "replacement": [
+            "            sinkUartPeerStatus(Index, (uint16)msg->play_status);\n"
+          ]
+        },
+        {
+          "start": 2456,
+          "end": 2457,
+          "replacement": [
+            "        sinkUartPeerMetaPacket(Index,msg->metadata_packet_type,msg->number_of_attributes,lSource,size_attributes);\n",
+            {
+              "base_line": 2456,
+              "changes": [
+                {
+                  "start": 12,
+                  "end": 13,
+                  "text": ""
+                },
+                {
+                  "start": 20,
+                  "end": 21,
+                  "text": ""
+                },
+                {
+                  "start": 22,
+                  "end": 24,
+                  "text": "||"
+                },
+                {
+                  "start": 25,
+                  "end": 27,
+                  "text": "!"
+                },
+                {
+                  "start": 28,
+                  "end": 35,
+                  "text": "iz"
+                },
+                {
+                  "start": 36,
+                  "end": 40,
+                  "text": ""
+                },
+                {
+                  "start": 51,
+                  "end": 56,
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 2461,
+          "end": 2462,
+          "replacement": [
+            {
+              "base_line": 2461,
+              "changes": [
+                {
+                  "start": 19,
+                  "end": 19,
+                  "text": "(msg->number_of_attributes > 0) && lSource && "
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 2476,
+          "end": 2477,
+          "replacement": [
+            {
+              "base_line": 2476,
+              "changes": [
+                {
+                  "start": 20,
+                  "end": 21,
+                  "text": ""
+                },
+                {
+                  "start": 37,
+                  "end": 51,
+                  "text": ""
+                },
+                {
+                  "start": 69,
+                  "end": 69,
+                  "text": " - header_end"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 2501,
+          "end": 2502,
+          "replacement": [
+            {
+              "base_line": 2501,
+              "changes": [
+                {
+                  "start": 11,
+                  "end": 11,
+                  "text": " if (msg->attributes)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 2519,
+          "end": 2519,
+          "replacement": [
+            "            sinkUartPeerMetaFail(Index);\n",
+            "            if (msg->attributes) AvrcpSourceProcessed(msg->avrcp);\n"
+          ]
+        },
+        {
+          "start": 2524,
+          "end": 2524,
+          "replacement": [
+            "        if (sinkAvrcpGetIndexFromInstance(msg->avrcp,&Index)) sinkUartPeerMetaFail(Index);\n"
+          ]
+        },
+        {
+          "start": 2586,
+          "end": 2586,
+          "replacement": [
+            "            sinkUartPeerTrack(Index,msg->track_index_high,msg->track_index_low,msg->response == avctp_response_changed);\n"
+          ]
+        },
+        {
+          "start": 2638,
+          "end": 2638,
+          "replacement": [
+            "            sinkUartPeerTime(Index, msg->playback_pos, 0, FALSE);\n"
+          ]
+        },
+        {
+          "start": 2919,
+          "end": 2919,
+          "replacement": [
+            "    uint16 idx;\n",
+            "    if(sinkAvrcpGetIndexFromInstance(msg->avrcp,&idx)) sinkUartPeerCfm(idx,1,msg->status);\n"
+          ]
+        },
+        {
+          "start": 3649,
+          "end": 3649,
+          "replacement": [
+            "bool sinkAvrcpUartReleaseSeek(uint16 index,bool forward)\n",
+            "{\n",
+            "    if(!sinkAvrcpIsConnected(index)) return TRUE;\n",
+            "    if(getAvrcpQueueSpace(index)<1) return FALSE;\n",
+            "    avrcpSendControlMessage(forward?AVRCP_CTRL_FF_RELEASE:AVRCP_CTRL_REW_RELEASE,index);\n",
+            "    if(!isAvrcpPlaybackStatusSupported(index)) {\n",
+            "        if(forward) AVRCP_DATA.play_status[index]&=~sinkavrcp_play_status_fwd_seek;\n",
+            "        else AVRCP_DATA.play_status[index]&=~sinkavrcp_play_status_rev_seek;\n",
+            "    }\n",
+            "    return TRUE;\n",
+            "}\n",
+            "\n"
+          ]
+        },
+        {
+          "start": 5468,
+          "end": 5468,
+          "replacement": [
+            "        {\n",
+            "            const AVRCP_PASSTHROUGH_CFM_T *m=(const AVRCP_PASSTHROUGH_CFM_T *)message; uint16 idx;\n",
+            "            if(sinkAvrcpGetIndexFromInstance(m->avrcp,&idx)) {\n",
+            "                if(uart_pending_tagged[idx]) {\n",
+            "                    sinkUartPeerAck(idx,uart_pending_tag[idx],uart_pending_control[idx],m->status);\n",
+            "                    uart_pending_tagged[idx]=FALSE;\n",
+            "                } else sinkUartPeerCfm(idx,0,m->status);\n",
+            "            }\n"
+          ]
+        },
+        {
+          "start": 5470,
+          "end": 5471,
+          "replacement": [
+            "            break;\n",
+            "        }    \n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "sink_avrcp.h",
+      "base_sha256": "8d4fee797e7ceee68d6cb4856ac99cdd90460676fe112aaba2d61057e907088b",
+      "result_sha256": "5972cc6ff9b5967467b4d2147a95f8c5af743f8036410bca375eaef00aae90ad",
+      "edits": [
+        {
+          "start": 210,
+          "end": 210,
+          "replacement": [
+            "    bool uart_tagged;\n",
+            "    uint16 uart_tag;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "sink_avrcp_browsing.c",
+      "base_sha256": "c8100f08718a898500656578a94c101d4e211631c9971a8dabc3eed3bb8a1f23",
+      "result_sha256": "189e435dce2961b41ee3b3b87517fe8ade9d0d99e034b354134a46fa766098b7",
+      "edits": [
+        {
+          "start": 24,
+          "end": 24,
+          "replacement": [
+            "#include \"sink_uart_control.h\"\n"
+          ]
+        },
+        {
+          "start": 857,
+          "end": 857,
+          "replacement": [
+            "        sinkUartBrowsePacket(Index,msg->status,lSource,item_list_size);\n"
+          ]
+        },
+        {
+          "start": 895,
+          "end": 895,
+          "replacement": [
+            "                if(item_length>item_list_size-header_end) break;\n"
+          ]
+        },
+        {
+          "start": 900,
+          "end": 901,
+          "replacement": [
+            {
+              "base_line": 900,
+              "changes": [
+                {
+                  "start": 58,
+                  "end": 76,
+                  "text": ""
+                },
+                {
+                  "start": 78,
+                  "end": 79,
+                  "text": "gth"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 906,
+          "end": 907,
+          "replacement": [
+            {
+              "base_line": 906,
+              "changes": [
+                {
+                  "start": 64,
+                  "end": 82,
+                  "text": ""
+                },
+                {
+                  "start": 84,
+                  "end": 85,
+                  "text": "gth"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 912,
+          "end": 913,
+          "replacement": [
+            {
+              "base_line": 912,
+              "changes": [
+                {
+                  "start": 59,
+                  "end": 77,
+                  "text": ""
+                },
+                {
+                  "start": 79,
+                  "end": 80,
+                  "text": "gth"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 933,
+          "end": 933,
+          "replacement": [
+            "        if(sinkAvrcpGetIndexFromInstance(msg->avrcp,&Index)) sinkUartBrowsePacket(Index,msg->status,NULL,0);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "headset_qcc300x.xip",
+      "base_sha256": "e177b2a2e828085985ad534bada453583fb63a7a2ae6c0e26f24aadff1bf8fc9",
+      "result_sha256": "058bc572915207a378752fb76629e4fec6b247f05efdd605582c72fe8fb7dd03",
+      "edits": [
+        {
+          "start": 4,
+          "end": 4,
+          "replacement": [
+            "  <file path=\"sink_uart_control.c\" />\n",
+            "  <file path=\"sink_uart_control.h\" />\n"
+          ]
+        },
+        {
+          "start": 517,
+          "end": 518,
+          "replacement": [
+            {
+              "base_line": 517,
+              "changes": [
+                {
+                  "start": 34,
+                  "end": 35,
+                  "text": "2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 523,
+          "end": 524,
+          "replacement": [
+            {
+              "base_line": 523,
+              "changes": [
+                {
+                  "start": 35,
+                  "end": 36,
+                  "text": "1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 526,
+          "end": 527,
+          "replacement": [
+            {
+              "base_line": 526,
+              "changes": [
+                {
+                  "start": 39,
+                  "end": 40,
+                  "text": "0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 528,
+          "end": 529,
+          "replacement": [
+            {
+              "base_line": 528,
+              "changes": [
+                {
+                  "start": 84,
+                  "end": 85,
+                  "text": "AVRCP_PLAYER_APP_"
+                },
+                {
+                  "start": 86,
+                  "end": 86,
+                  "text": "ETTINGS, ENA"
+                },
+                {
+                  "start": 87,
+                  "end": 87,
+                  "text": "LE"
+                },
+                {
+                  "start": 88,
+                  "end": 89,
+                  "text": "AVRCP_BROWS"
+                },
+                {
+                  "start": 90,
+                  "end": 94,
+                  "text": "N"
+                },
+                {
+                  "start": 95,
+                  "end": 99,
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 558,
+          "end": 560,
+          "replacement": [
+            {
+              "base_line": 558,
+              "changes": [
+                {
+                  "start": 31,
+                  "end": 32,
+                  "text": "0"
+                }
+              ]
+            },
+            {
+              "base_line": 559,
+              "changes": [
+                {
+                  "start": 37,
+                  "end": 38,
+                  "text": "0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "configurations/sink_system_qcc300x.psr",
+      "base_sha256": "8aa74cd3431d6b38f3c4ab1d6ca5c8e81752a0ad1623764813271a2269dfaaff",
+      "result_sha256": "1e81fd8c9669d850caee4cce2ac8f073e29f2624f051652b3e66e4c2c891f274",
+      "edits": [
+        {
+          "start": 75,
+          "end": 76,
+          "replacement": [
+            {
+              "base_line": 75,
+              "changes": [
+                {
+                  "start": 42,
+                  "end": 42,
+                  "text": "38400 bps (0x"
+                },
+                {
+                  "start": 46,
+                  "end": 63,
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "start": 93,
+          "end": 99,
+          "replacement": [
+            {
+              "base_line": 93,
+              "changes": [
+                {
+                  "start": 26,
+                  "end": 26,
+                  "text": "raw "
+                },
+                {
+                  "start": 27,
+                  "end": 29,
+                  "text": "ART (VM)"
+                }
+              ]
+            },
+            "&01f9 = 0004\n",
+            {
+              "base_line": 96,
+              "changes": [
+                {
+                  "start": 26,
+                  "end": 28,
+                  "text": "disabled"
+                },
+                {
+                  "start": 29,
+                  "end": 30,
+                  "text": "in n"
+                },
+                {
+                  "start": 31,
+                  "end": 32,
+                  "text": "rmal boo"
+                },
+                {
+                  "start": 33,
+                  "end": 34,
+                  "text": " m"
+                },
+                {
+                  "start": 35,
+                  "end": 41,
+                  "text": "de"
+                }
+              ]
+            },
+            "&03c0 = 0000\n"
+          ]
+        },
+        {
+          "start": 155,
+          "end": 155,
+          "replacement": [
+            "\n",
+            "// PSKEY_UART_CONFIG_USR - raw UART, 8N1, without RTS/CTS\n",
+            "&01c2 = 08a0\n",
+            "\n",
+            "// PSKEY_UART_BITRATE - 38400 bps\n",
+            "&01ea = 0000 9600\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "new_files": {
+    "sink_uart_control.c": "def9cc5492ddd078bacd9a71e3ff288dd1725df0efd8019d60933ff359b1f3bb",
+    "sink_uart_control.h": "beb87aba011fd0ba3fad3b22a52c0e9871d9b07f006e29252368f1bb457bd6fd"
+  },
+  "format": 2
+}
